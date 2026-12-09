@@ -1,5 +1,7 @@
 require('dotenv').config({ quiet: true });
 
+const fs = require('fs');
+const path = require('path');
 const express = require('express');
 const cors = require('cors');
 const swaggerUi = require('swagger-ui-express');
@@ -15,6 +17,7 @@ const estadisticaRutas = require('./rutas/estadisticaRutas');
 const PUERTO = Number(process.env.PORT || 3000);
 
 const app = express();
+app.set('trust proxy', 1);
 
 // CORS: en .env podés restringir los orígenes (separados por coma)
 const origenesCors = (process.env.CORS_ORIGIN || '*')
@@ -57,53 +60,66 @@ app.use('/api/estadisticas', estadisticaRutas);
 // Documentación interactiva de la API
 app.get('/api/docs.json', (req, res) => res.json(swagger));
 app.use('/api/docs', ...swaggerUi.serve, swaggerUi.setup(swagger, {
-  customSiteTitle: 'TiendaPO API',
+  customSiteTitle: 'Atelier Brynovan API',
 }));
 
-// Raíz: ayuda rápida con los endpoints disponibles
-app.get('/', (req, res) => {
-  res.json({
-    api: 'TiendaPO',
-    mensaje: 'Usá una de las rutas de /api',
-    endpoints: {
-      health: 'GET /api/health',
-      productos: [
-        'GET /api/productos',
-        'POST /api/productos',
-        'GET /api/productos/:id',
-        'PUT /api/productos/:id',
-        'DELETE /api/productos/:id',
-      ],
-      inventario: [
-        'GET /api/productos/:id/inventario',
-        'POST /api/productos/:id/inventario',
-        'GET /api/inventario/alertas',
-      ],
-      facturas: [
-        'GET /api/facturas',
-        'POST /api/facturas',
-        'GET /api/facturas/:id',
-        'PUT /api/facturas/:id/anular',
-      ],
-      auth: [
-        'GET /api/auth/captcha',
-        'POST /api/auth/registro (solo si no hay usuarios)',
-        'POST /api/auth/login',
-        'POST /api/auth/logout',
-        'GET /api/auth/me',
-        'PUT /api/auth/email',
-        'PUT /api/auth/password',
-        'GET /api/auth/logs (solo admin)',
-        'POST /api/auth/olvidar',
-        'POST /api/auth/restablecer',
-      ],
-      documentacion: 'GET /api/docs',
-      estadisticas: [
-        'GET /api/estadisticas/ventas?desde=YYYY-MM-DD&hasta=YYYY-MM-DD&agrupacion=dia|mes',
-      ],
-    },
+const frontendDist = path.join(__dirname, 'frontend', 'dist');
+const frontendIndex = path.join(frontendDist, 'index.html');
+
+if (fs.existsSync(frontendIndex)) {
+  app.use(express.static(frontendDist));
+  app.use((req, res, next) => {
+    if (req.method === 'GET' && !req.path.startsWith('/api')) {
+      return res.sendFile(frontendIndex);
+    }
+    next();
   });
-});
+} else {
+  // Raíz: ayuda rápida con los endpoints disponibles
+  app.get('/', (req, res) => {
+    res.json({
+      api: 'Atelier Brynovan',
+      mensaje: 'Usá una de las rutas de /api',
+      endpoints: {
+        health: 'GET /api/health',
+        productos: [
+          'GET /api/productos',
+          'POST /api/productos',
+          'GET /api/productos/:id',
+          'PUT /api/productos/:id',
+          'DELETE /api/productos/:id',
+        ],
+        inventario: [
+          'GET /api/productos/:id/inventario',
+          'POST /api/productos/:id/inventario',
+          'GET /api/inventario/alertas',
+        ],
+        facturas: [
+          'GET /api/facturas',
+          'POST /api/facturas',
+          'GET /api/facturas/:id',
+          'PUT /api/facturas/:id/anular',
+        ],
+        auth: [
+          'GET /api/auth/captcha',
+          'POST /api/auth/registro (solo si no hay usuarios)',
+          'POST /api/auth/login',
+          'POST /api/auth/logout',
+          'GET /api/auth/me',
+          'PUT /api/auth/email',
+          'PUT /api/auth/password',
+          'GET /api/auth/logs (solo admin)',
+          'POST /api/auth/olvidar',
+          'POST /api/auth/restablecer',
+        ],
+        documentacion: 'GET /api/docs',
+        estadisticas: [
+          'GET /api/estadisticas/ventas?desde=YYYY-MM-DD&hasta=YYYY-MM-DD&agrupacion=dia|mes',
+        ],
+      },
+    });
+  });
+}
 
 app.use((req, res) => {
   res.status(404).json({ error: 'Ruta no encontrada' });

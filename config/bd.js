@@ -15,6 +15,14 @@ const pool = mysql.createPool({
   queueLimit: 0,
   charset: 'utf8mb4',
   dateStrings: true,
+  ...(process.env.DB_SSL === 'true'
+    ? {
+        ssl: {
+          rejectUnauthorized:
+            process.env.DB_SSL_REJECT_UNAUTHORIZED === 'true',
+        },
+      }
+    : {}),
 });
 
 async function probarConexion() {
