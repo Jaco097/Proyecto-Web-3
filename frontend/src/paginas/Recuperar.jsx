@@ -1,3 +1,4 @@
+// TODO [Punto 12] UI de recuperación de contraseña con código de verificación por correo (usa servicios/auth.js, recuperacionControlador.js).
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import * as authServicio from '../servicios/auth';
@@ -14,7 +15,7 @@ export default function Recuperar() {
   const [email, setEmail] = useState('');
   const [captcha, setCaptcha] = useState(null);
   const [respuesta, setRespuesta] = useState('');
-  const [token, setToken] = useState('');
+  const [codigo, setCodigo] = useState('');
   const [password, setPassword] = useState('');
   const [repetir, setRepetir] = useState('');
   const [mensaje, setMensaje] = useState('');
@@ -38,7 +39,7 @@ export default function Recuperar() {
     return <Navigate to="/" replace />;
   }
 
-  async function pedirToken(evento) {
+  async function pedirCodigo(evento) {
     evento.preventDefault();
     setError('');
 
@@ -55,10 +56,10 @@ export default function Recuperar() {
         captcha_respuesta: Number(respuesta),
       });
 
-      setToken(resultado.token || '');
+      setCodigo(resultado.codigo || '');
       setMensaje(
-        resultado.token
-          ? 'Token generado. Copialo si querés, ya está cargado abajo.'
+        resultado.codigo
+          ? 'Modo sin SMTP: código generado y cargado abajo.'
           : resultado.mensaje
       );
       setPaso(2);
@@ -74,6 +75,11 @@ export default function Recuperar() {
     evento.preventDefault();
     setError('');
 
+    if (!/^\d{6}$/.test(codigo.trim())) {
+      setError('El código de verificación debe tener 6 dígitos.');
+      return;
+    }
+
     if (password !== repetir) {
       setError('Las contraseñas no coinciden.');
       return;
@@ -81,7 +87,11 @@ export default function Recuperar() {
 
     setCargando(true);
     try {
-      await authServicio.restablecer({ token: token.trim(), password });
+      await authServicio.restablecer({
+        email: email.trim(),
+        codigo: codigo.trim(),
+        password,
+      });
       setMensaje('Contraseña actualizada. Ya podés iniciar sesión.');
       setPaso(3);
     } catch (fallo) {
@@ -100,7 +110,7 @@ export default function Recuperar() {
           </div>
           <div className="logo">Atelier Brynovan</div>
           <p>
-            Recuperá el acceso al taller de diseño y creación. El token vence a
+            Recuperá el acceso al taller de diseño y creación. El código vence a
             los 30 minutos y sirve una sola vez.
           </p>
         </div>
@@ -113,8 +123,8 @@ export default function Recuperar() {
         <div className="acceso-caja">
           <h1>Recuperar contraseña</h1>
           <p>
-            {paso === 1 && 'Paso 1: pedí el token con tu email.'}
-            {paso === 2 && 'Paso 2: elegí una contraseña nueva.'}
+            {paso === 1 && 'Paso 1: ingresá tu email para recibir el código de verificación.'}
+            {paso === 2 && 'Paso 2: ingresá el código de 6 dígitos que enviamos a tu correo y elegí una contraseña nueva.'}
             {paso === 3 && 'Listo, la contraseña fue actualizada.'}
           </p>
 
@@ -122,7 +132,7 @@ export default function Recuperar() {
           {mensaje && <Alerta tipo="info">{mensaje}</Alerta>}
 
           {paso === 1 && (
-            <form onSubmit={pedirToken}>
+            <form onSubmit={pedirCodigo}>
               <div className="form-grid" style={{ gridTemplateColumns: '1fr' }}>
                 <Campo etiqueta="Email" requerido>
                   <input
@@ -164,7 +174,7 @@ export default function Recuperar() {
 
               <div className="form-acciones">
                 <Boton tipo="submit" cargando={cargando}>
-                  Generar token
+                  Enviar código
                 </Boton>
               </div>
             </form>
@@ -174,15 +184,19 @@ export default function Recuperar() {
             <form onSubmit={cambiarPassword}>
               <div className="form-grid" style={{ gridTemplateColumns: '1fr' }}>
                 <Campo
-                  etiqueta="Token"
+                  etiqueta="Código de verificación"
                   requerido
-                  ayuda="Si no aparece el token, revisá tu email (en el TP se devuelve en pantalla)."
+                  ayuda="Revisá tu bandeja de entrada o carpeta de spam."
                 >
                   <input
                     className="input"
-                    value={token}
-                    onChange={(evento) => setToken(evento.target.value)}
-                    placeholder="64 caracteres hexadecimales"
+                    inputMode="numeric"
+                    maxLength={6}
+                    value={codigo}
+                    onChange={(evento) =>
+                      setCodigo(evento.target.value.replace(/\D/g, '').slice(0, 6))
+                    }
+                    placeholder="6 dígitos (ej: 123456)"
                     required
                   />
                 </Campo>

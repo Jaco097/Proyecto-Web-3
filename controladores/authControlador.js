@@ -1,12 +1,15 @@
+// TODO [Punto 9] La contraseña se guarda encriptada con bcrypt (hash + salt).
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const usuarioModelo = require('../modelos/usuarioModelo');
 const recuperacionModelo = require('../modelos/recuperacionModelo');
 const logModelo = require('../modelos/logModelo');
 const captcha = require('../utilidades/captcha');
+const correo = require('../utilidades/correo');
 const { evaluarFuerza } = require('../utilidades/password');
 const { auditar } = require('../utilidades/auditoria');
 
+// TODO [Punto 11] Máximo 3 intentos fallidos y bloqueo temporal de la cuenta.
 const MAX_INTENTOS = Math.max(1, Number(process.env.LOGIN_MAX_INTENTOS) || 3);
 const BLOQUEO_MINUTOS = Math.max(
   1,
@@ -237,7 +240,8 @@ async function obtenerAjustes(req, res) {
     },
     recuperacion: {
       minutos: RECUPERACION_MINUTOS,
-      mostrar_token: process.env.RECUPERACION_MOSTRAR_TOKEN !== 'false',
+      mostrar_token: process.env.RECUPERACION_MOSTRAR_TOKEN === 'true',
+      correo_configurado: correo.estaConfigurado(),
     },
     token: {
       expira: process.env.JWT_EXPIRES || '8h',

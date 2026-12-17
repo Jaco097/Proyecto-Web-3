@@ -9,9 +9,7 @@ import {
 import * as estadisticaServicio from '../servicios/estadisticas';
 import * as inventarioServicio from '../servicios/inventario';
 import { dinero, hoyISO, primerDiaMesISO } from '../utilidades/formato';
-import Boton from '../componentes/ui/Boton';
 import Tarjeta from '../componentes/ui/Tarjeta';
-import Campo from '../componentes/ui/Campo';
 import Tabla from '../componentes/ui/Tabla';
 import Alerta from '../componentes/ui/Alerta';
 import Cargando from '../componentes/ui/Cargando';
@@ -52,6 +50,17 @@ export default function Dashboard() {
     facturas: 0,
     monto: 0,
     ticket_promedio: 0,
+  };
+
+  // Mantiene el rango coherente: "desde" nunca queda después de "hasta".
+  const cambiarDesde = (valor) => {
+    if (!valor) return;
+    setDesde(valor > hasta ? hasta : valor);
+  };
+
+  const cambiarHasta = (valor) => {
+    if (!valor) return;
+    setHasta(valor < desde ? desde : valor);
   };
 
   const columnasAlertas = [
@@ -101,48 +110,6 @@ export default function Dashboard() {
 
       {error && <Alerta tipo="error">{error}</Alerta>}
 
-      <Tarjeta className="panel-filtros">
-        <form
-          className="filtros"
-          onSubmit={(evento) => {
-            evento.preventDefault();
-            cargar();
-          }}
-        >
-          <Campo etiqueta="Desde">
-            <input
-              className="input"
-              type="date"
-              value={desde}
-              onChange={(evento) => setDesde(evento.target.value)}
-            />
-          </Campo>
-          <Campo etiqueta="Hasta">
-            <input
-              className="input"
-              type="date"
-              value={hasta}
-              onChange={(evento) => setHasta(evento.target.value)}
-            />
-          </Campo>
-          <Campo etiqueta="Agrupar por">
-            <select
-              className="select"
-              value={agrupacion}
-              onChange={(evento) => setAgrupacion(evento.target.value)}
-            >
-              <option value="dia">Día</option>
-              <option value="mes">Mes</option>
-            </select>
-          </Campo>
-          <Boton tipo="submit" variante="secundario" cargando={cargando}>
-            Actualizar
-          </Boton>
-        </form>
-      </Tarjeta>
-
-      <div style={{ height: 18 }} />
-
       <div className="grid-tarjetas">
         <div className="tarjeta tarjeta-stat">
           <div className="stat-icono">
@@ -187,6 +154,50 @@ export default function Dashboard() {
       ) : (
         <div className="grid-dos">
           <Tarjeta titulo="Ventas por período">
+            <div className="controles-grafico">
+              <div className="segmentado" role="group" aria-label="Agrupar ventas por">
+                <button
+                  type="button"
+                  className={agrupacion === 'dia' ? 'activo' : ''}
+                  aria-pressed={agrupacion === 'dia'}
+                  onClick={() => setAgrupacion('dia')}
+                >
+                  Por día
+                </button>
+                <button
+                  type="button"
+                  className={agrupacion === 'mes' ? 'activo' : ''}
+                  aria-pressed={agrupacion === 'mes'}
+                  onClick={() => setAgrupacion('mes')}
+                >
+                  Por mes
+                </button>
+              </div>
+
+              <div className="rango-fechas">
+                <label className="rango-fechas-campo">
+                  <span>Desde</span>
+                  <input
+                    className="input"
+                    type="date"
+                    value={desde}
+                    max={hasta}
+                    onChange={(evento) => cambiarDesde(evento.target.value)}
+                  />
+                </label>
+                <label className="rango-fechas-campo">
+                  <span>Hasta</span>
+                  <input
+                    className="input"
+                    type="date"
+                    value={hasta}
+                    min={desde}
+                    onChange={(evento) => cambiarHasta(evento.target.value)}
+                  />
+                </label>
+              </div>
+            </div>
+
             <GraficoVentas datos={datos?.porFecha ?? []} />
           </Tarjeta>
           <Tarjeta titulo="Ventas por categoría">

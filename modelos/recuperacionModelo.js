@@ -10,7 +10,9 @@ async function crear({ usuarioId, tokenHash, minutos }) {
   );
 }
 
-async function buscarVigente(tokenHash) {
+async function buscarVigente(tokenHash, email) {
+  const filtroEmail = email ? 'AND u.email = ?' : '';
+  const params = email ? [tokenHash, email] : [tokenHash];
   const [filas] = await pool.query(
     `SELECT r.id, r.usuario_id, r.expira, u.email
      FROM recuperacion_password r
@@ -19,8 +21,9 @@ async function buscarVigente(tokenHash) {
        AND r.usado = 0
        AND r.expira > NOW()
        AND u.activo = 1
+       ${filtroEmail}
      LIMIT 1`,
-    [tokenHash]
+    params
   );
   return filas[0] || null;
 }

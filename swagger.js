@@ -1,3 +1,4 @@
+// TODO [Punto 15] Documentación de la API con Swagger UI en /api/docs (usa index.js, rutas/*, swagger-ui-express).
 // Documento OpenAPI 3 de TiendaPO. Se sirve en /api/docs con Swagger UI.
 
 const esquema = {
@@ -157,9 +158,10 @@ const esquema = {
       },
       RecuperacionRestablecer: {
         type: 'object',
-        required: ['token', 'password'],
+        required: ['email', 'codigo', 'password'],
         properties: {
-          token: { type: 'string', example: 'a1b2c3...64 caracteres hex' },
+          email: { type: 'string', example: 'duenio@tiendapo.com' },
+          codigo: { type: 'string', example: '482910' },
           password: { type: 'string', example: 'NuevaClave2026!' },
         },
       },
@@ -419,10 +421,10 @@ const esquema = {
     '/api/auth/olvidar': {
       post: {
         tags: ['Autenticación'],
-        summary: 'Solicita un token de recuperación',
+        summary: 'Envía un código de verificación de 6 dígitos por correo',
         description:
-          'Con RECUPERACION_MOSTRAR_TOKEN=true (default en el TP) el token ' +
-          'vuelve en la respuesta; en producción se enviaría por email.',
+          'Envía un código de verificación al email si la cuenta está activa. ' +
+          'Si SMTP no está configurado y RECUPERACION_MOSTRAR_TOKEN=true, devuelve el código en la respuesta.',
         requestBody: {
           required: true,
           content: {
@@ -432,7 +434,7 @@ const esquema = {
           },
         },
         responses: {
-          200: { description: 'Token generado (si la cuenta existe)' },
+          200: { description: 'Código enviado (si la cuenta existe)' },
           400: { $ref: '#/components/responses/ErrorValidacion' },
         },
       },
@@ -440,7 +442,7 @@ const esquema = {
     '/api/auth/restablecer': {
       post: {
         tags: ['Autenticación'],
-        summary: 'Cambia la contraseña con el token',
+        summary: 'Cambia la contraseña con el código de verificación',
         requestBody: {
           required: true,
           content: {
@@ -452,7 +454,7 @@ const esquema = {
         responses: {
           200: { description: 'Contraseña actualizada' },
           400: {
-            description: 'Token inválido/vencido o contraseña débil',
+            description: 'Código inválido/vencido o contraseña débil',
             content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } },
           },
         },

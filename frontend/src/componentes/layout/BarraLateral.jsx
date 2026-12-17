@@ -1,7 +1,9 @@
+// TODO [Punto 2] Menú lateral de navegación (usa Layout.jsx, Encabezado.jsx, global.css).
 import { NavLink } from 'react-router-dom';
 import { LayoutDashboard, Package, Receipt, Settings, X } from 'lucide-react';
 import { useSesion } from '../../contexto/SesionContexto';
 
+// TODO: [02] Menú de navegación lateral adaptable según rol y colapsable
 export default function BarraLateral({ abierta, cerrada, onCerrar, onNavegar }) {
   const { usuario } = useSesion();
   const esAdmin = usuario?.rol === 'admin';

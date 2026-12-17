@@ -1,0 +1,14 @@
+{
+  // Refresca el arbol cada 30 s: Todo Tree (>=0.0.224) ya no usa file watcher,
+  // asi que sin esto no ve cambios hechos fuera de VS Code.
+  "todo-tree.general.periodicRefreshInterval": 30,
+  "todo-tree.tree.autoRefresh": true,
+  "todo-tree.tree.scanMode": "workspace",
+  "todo-tree.general.tags": ["BUG", "HACK", "FIXME", "TODO", "XXX", "[ ]", "[x]"],
+  "todo-tree.regex.regex": "(//|#|<!--|;|/\\*|^|^[ \\t]*(-|\\d+.))\\s*($TAGS)",
+  "todo-tree.filtering.excludeGlobs": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/build/**"
+  ]
+}

@@ -1,3 +1,4 @@
+// TODO [Punto 3] UI del CRUD de productos (crear, editar, desactivar/reactivar).
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -381,6 +382,7 @@ export default function Productos() {
               />
             </Campo>
 
+            {/* TODO [Punto 6] Precio mayor a 0: cambiar min="0" a min="0.01". */}
             <Campo etiqueta="Precio (Bs.)" requerido>
               <input
                 className="input"

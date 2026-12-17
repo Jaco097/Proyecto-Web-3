@@ -1,3 +1,4 @@
+// TODO [Punto 9] Clasifica la contraseña en débil / intermedia / fuerte.
 // Evalúa la fuerza de una contraseña: debil / intermedia / fuerte.
 // Puntaje sobre 6: longitud 8+, longitud 12+, minúscula, mayúscula, número, símbolo.
 

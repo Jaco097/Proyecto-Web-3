@@ -107,6 +107,7 @@ export default function FacturaNueva() {
     );
   }
 
+  // TODO: [06] Validaciones de entrada en formularios del frontend
   async function emitir(evento) {
     evento.preventDefault();
     setError('');

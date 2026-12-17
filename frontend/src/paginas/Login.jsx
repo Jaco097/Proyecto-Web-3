@@ -1,3 +1,4 @@
+// TODO [Punto 10] Login y registro con CAPTCHA y JWT.
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { KeyRound, ShieldCheck, Sparkles } from 'lucide-react';

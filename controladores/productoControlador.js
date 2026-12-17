@@ -1,3 +1,4 @@
+// TODO [Punto 3] CRUD de productos con eliminación lógica (DELETE → activo = 0).
 const productoModelo = require('../modelos/productoModelo');
 
 // Controlador: valida la petición, llama al modelo y arma la respuesta.
@@ -19,6 +20,8 @@ function numeroValido(valor) {
   return Number(valor);
 }
 
+// TODO: [06] Validaciones en campos de entrada (productos, precios, stock mínimo)
+// TODO [Punto 6] Validaciones de los campos de entrada del producto.
 function validarProducto(cuerpo, { parcial = false } = {}) {
   const errores = [];
   const datos = {};
@@ -75,6 +78,7 @@ function validarProducto(cuerpo, { parcial = false } = {}) {
     }
   }
 
+  // TODO [Punto 6] Precio estrictamente mayor a 0: hoy se acepta 0 (cambiar < 0 por <= 0).
   if (!parcial || body.precio !== undefined) {
     const precio = numeroValido(body.precio);
     if (!Number.isFinite(precio) || precio < 0) {
@@ -175,6 +179,7 @@ async function actualizar(req, res) {
   res.json(producto);
 }
 
+// TODO: [03] CRUD con eliminación lógica de registros (activo = 0)
 async function eliminar(req, res) {
   const id = idValido(req.params.id);
   if (!id) return res.status(400).json({ error: 'ID inválido' });

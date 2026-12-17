@@ -9,6 +9,7 @@ import {
 } from 'recharts';
 import { dinero } from '../../utilidades/formato';
 
+// TODO [Punto 8] Gráfico estadístico de ventas del dashboard (Recharts).
 export default function GraficoVentas({ datos = [] }) {
   if (!datos.length) {
     return <p className="vacio">Todavía no hay ventas en este período.</p>;
@@ -16,7 +17,7 @@ export default function GraficoVentas({ datos = [] }) {
 
   return (
     <div className="grafico">
-      <ResponsiveContainer width="100%" height={280}>
+      <ResponsiveContainer width="100%" height={300}>
         <BarChart data={datos} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
           <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e4dccb" />
           <XAxis dataKey="periodo" tick={{ fontSize: 11, fill: '#746452' }} tickLine={false} />

@@ -1,5 +1,6 @@
 const crypto = require('crypto');
 
+// TODO [Punto 10] CAPTCHA obligatorio para ingresar al sistema.
 // CAPTCHA simple en memoria: suma de dos números, un solo uso y 5 minutos.
 // Para un despliegue con varias instancias habría que usar Redis.
 

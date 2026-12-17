@@ -1,3 +1,6 @@
+// TODO: [01] Objetivo definido: sistema de gestión para el taller Atelier Brynovan
+// TODO: [05] Backend en Node.js con Express 5 y MySQL
+// TODO [Punto 5] Backend en NodeJS: Express 5 monta las rutas de /api.
 require('dotenv').config({ quiet: true });
 
 const fs = require('fs');
@@ -66,6 +69,7 @@ app.use('/api/docs', ...swaggerUi.serve, swaggerUi.setup(swagger, {
 const frontendDist = path.join(__dirname, 'frontend', 'dist');
 const frontendIndex = path.join(frontendDist, 'index.html');
 
+// TODO: [17] Configuración para servir el frontend compilado en despliegue gratuito (Render)
 if (fs.existsSync(frontendIndex)) {
   app.use(express.static(frontendDist));
   app.use((req, res, next) => {

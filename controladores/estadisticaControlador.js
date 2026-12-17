@@ -1,3 +1,4 @@
+// TODO [Punto 8] Estadísticas de ventas que alimentan el gráfico del dashboard.
 const estadisticaModelo = require('../modelos/estadisticaModelo');
 
 function fechaValida(valor) {

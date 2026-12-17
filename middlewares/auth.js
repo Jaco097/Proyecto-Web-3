@@ -1,3 +1,4 @@
+// TODO [Punto 10] Autenticación JWT y permisos por rol (login del sistema).
 const jwt = require('jsonwebtoken');
 
 // Exige "Authorization: Bearer <token>" y deja el usuario en req.usuario.

@@ -278,3 +278,25 @@ pegá el token JWT.
 `index.js` monta las rutas → `rutas/*` decide qué controlador atiende →
 `controladores/*` valida y responde → `modelos/*` ejecuta el SQL con
 placeholders (`?`) → `config/bd.js`.
+
+## Mapa de los 17 puntos de la rúbrica y archivos utilizados
+
+| Punto | Requisito | Archivos donde se implementa |
+| --- | --- | --- |
+| **1** | Objetivo bien definido (Atelier Brynovan) | `index.js`, `README.md`, `frontend/src/paginas/Dashboard.jsx` |
+| **2** | Menú de navegación | `frontend/src/componentes/layout/BarraLateral.jsx`, `frontend/src/componentes/layout/Layout.jsx`, `frontend/src/componentes/layout/Encabezado.jsx` |
+| **3** | CRUD con eliminación lógica (`activo = 0`) | `rutas/productoRutas.js`, `controladores/productoControlador.js`, `modelos/productoModelo.js`, `frontend/src/paginas/Productos.jsx`, `frontend/src/servicios/productos.js` |
+| **4** | Frontend en React | `frontend/package.json`, `frontend/src/App.jsx`, `frontend/src/main.jsx` |
+| **5** | Backend en Node.js | `index.js`, `package.json`, `config/bd.js`, `db/esquema.sql` |
+| **6** | Validaciones en campos de entrada | `controladores/productoControlador.js`, `controladores/facturaControlador.js`, `controladores/inventarioControlador.js`, `controladores/authControlador.js`, `controladores/recuperacionControlador.js`, `frontend/src/paginas/Productos.jsx`, `frontend/src/paginas/FacturaNueva.jsx`, `frontend/src/paginas/Login.jsx`, `frontend/src/paginas/Recuperar.jsx` |
+| **7** | Reporte en PDF | `utilidades/pdf.js`, `controladores/facturaControlador.js`, `rutas/facturaRutas.js`, `frontend/src/paginas/FacturaDetalle.jsx` |
+| **8** | Gráfico estadístico | `rutas/estadisticaRutas.js`, `controladores/estadisticaControlador.js`, `modelos/estadisticaModelo.js`, `frontend/src/componentes/graficos/GraficoVentas.jsx`, `frontend/src/componentes/graficos/GraficoCategorias.jsx`, `frontend/src/paginas/Dashboard.jsx` |
+| **9** | Validación de fuerza de contraseña y guardado encriptado | `utilidades/password.js`, `controladores/authControlador.js`, `controladores/recuperacionControlador.js`, `modelos/usuarioModelo.js` |
+| **10** | Autenticación (login y permisos) + CAPTCHA | `middlewares/auth.js`, `utilidades/captcha.js`, `rutas/authRutas.js`, `controladores/authControlador.js`, `frontend/src/contexto/SesionContexto.jsx`, `frontend/src/componentes/RutaProtegida.jsx`, `frontend/src/paginas/Login.jsx` |
+| **11** | Bloqueo tras 3 intentos fallidos y desbloqueo temporal | `controladores/authControlador.js`, `modelos/usuarioModelo.js`, `.env` (`LOGIN_MAX_INTENTOS`, `LOGIN_BLOQUEO_MINUTOS`) |
+| **12** | Recuperación de contraseña olvidada (código por correo) | `rutas/recuperacionRutas.js`, `controladores/recuperacionControlador.js`, `modelos/recuperacionModelo.js`, `utilidades/token.js`, `utilidades/correo.js`, `frontend/src/paginas/Recuperar.jsx` |
+| **13** | Log de accesos (usuario, IP, evento, navegador, fecha/hora) | `utilidades/auditoria.js`, `modelos/logModelo.js`, `db/esquema.sql` (`logs_acceso`), `controladores/authControlador.js`, `controladores/recuperacionControlador.js`, `frontend/src/paginas/Ajustes.jsx` |
+| **14** | Funcionamiento desde dispositivo móvil (responsivo) | `frontend/src/estilos/global.css`, `frontend/src/componentes/layout/Layout.jsx`, `frontend/index.html` |
+| **15** | Documentación de API con Swagger | `swagger.js`, `index.js` (`/api/docs` y `/api/docs.json`) |
+| **16** | Subida a GitHub | `.gitignore` y repositorio Git del proyecto |
+| **17** | Despliegue en sitio gratuito (Render) | `package.json` (`build`, `start`), `index.js` (sirve `frontend/dist`), `.env.example`, `db/esquema-aiven.sql` |

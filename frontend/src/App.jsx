@@ -1,3 +1,4 @@
+// TODO [Punto 4] Frontend en React (Vite) con rutas y sesión (usa main.jsx, SesionContexto.jsx, paginas/*, servicios/*).
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { SesionProvider } from './contexto/SesionContexto';
 import RutaProtegida from './componentes/RutaProtegida';
@@ -13,6 +14,7 @@ import FacturaDetalle from './paginas/FacturaDetalle';
 import NoEncontrada from './paginas/NoEncontrada';
 import Ajustes from './paginas/Ajustes';
 
+// TODO: [04] Frontend desarrollado en React con React Router
 export default function App() {
   return (
     <BrowserRouter>

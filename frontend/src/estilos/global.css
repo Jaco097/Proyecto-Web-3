@@ -1,3 +1,4 @@
+/* TODO [Punto 14] Diseño responsive para móviles (usa Layout.jsx, BarraLateral.jsx, index.html). */
 /* ===== Variables ===== */
 :root {
   --fondo: #faf7ef;
@@ -464,7 +465,19 @@ button {
   display: grid;
   grid-template-columns: 1.4fr 1fr;
   gap: 16px;
-  align-items: start;
+  align-items: stretch;
+}
+
+/* Las tarjetas de una misma fila comparten altura; el cuerpo se estira. */
+.grid-dos > .tarjeta {
+  display: flex;
+  flex-direction: column;
+}
+
+.grid-dos > .tarjeta > .tarjeta-cuerpo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
 }
 
 /* ===== Formularios ===== */
@@ -929,7 +942,73 @@ button {
 
 /* ===== Gráficos ===== */
 .grafico {
+  flex: 1;
   min-height: 280px;
+  display: flex;
+  align-items: center;
+}
+
+.controles-grafico {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.segmentado {
+  display: inline-flex;
+  overflow: hidden;
+  border: 1px solid var(--borde);
+  border-radius: 9px;
+  background: #fffdf9;
+}
+
+.segmentado button {
+  border: 0;
+  background: transparent;
+  padding: 7px 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--texto-suave);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.segmentado button + button {
+  border-left: 1px solid var(--borde);
+}
+
+.segmentado button:hover:not(.activo) {
+  background: #f5efe3;
+}
+
+.segmentado button.activo {
+  background: var(--primario);
+  color: #faf7ef;
+}
+
+.rango-fechas {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.rango-fechas-campo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--texto-suave);
+}
+
+.rango-fechas-campo .input {
+  width: auto;
+  padding: 6px 9px;
+  font-size: 12.5px;
 }
 
 /* ===== Facturas ===== */

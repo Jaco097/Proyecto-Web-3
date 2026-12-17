@@ -1,16 +1,21 @@
+// TODO [Punto 12] Recuperación de contraseña con código por correo (usa recuperacionRutas.js, recuperacionModelo.js, token.js, correo.js, Recuperar.jsx).
 const bcrypt = require('bcryptjs');
 const usuarioModelo = require('../modelos/usuarioModelo');
 const recuperacionModelo = require('../modelos/recuperacionModelo');
 const captcha = require('../utilidades/captcha');
+const correo = require('../utilidades/correo');
 const { evaluarFuerza } = require('../utilidades/password');
-const { generarToken, hashToken } = require('../utilidades/token');
+const { generarCodigo, hashToken } = require('../utilidades/token');
 const { auditar } = require('../utilidades/auditoria');
 
 const MINUTOS = Math.max(1, Number(process.env.RECUPERACION_MINUTOS) || 30);
-const MOSTRAR_TOKEN = process.env.RECUPERACION_MOSTRAR_TOKEN !== 'false';
+const MOSTRAR_TOKEN = process.env.RECUPERACION_MOSTRAR_TOKEN === 'true';
+const MAX_INTENTOS_CODIGO = 5;
+
+const intentosFallidosPorEmail = new Map();
 
 const MENSAJE =
-  'Si el email corresponde a una cuenta activa, se generó un token de recuperación.';
+  'Si el email corresponde a una cuenta activa, enviamos un código de verificación a tu correo.';
 
 function validarEmail(valor) {
   const email = typeof valor === 'string' ? valor.trim().toLowerCase() : '';
@@ -21,7 +26,7 @@ function validarEmail(valor) {
   return { email };
 }
 
-// Paso 1: pide el token (con CAPTCHA para evitar abuso).
+// Paso 1: pide el código de verificación (con CAPTCHA para evitar abuso).
 async function olvidar(req, res) {
   const { error, email } = validarEmail(req.body && req.body.email);
   if (error) return res.status(400).json({ error });
@@ -37,13 +42,43 @@ async function olvidar(req, res) {
   }
 
   await recuperacionModelo.invalidarPendientes(usuario.id);
+  intentosFallidosPorEmail.delete(usuario.email);
 
-  const { token, hash } = generarToken();
+  const { codigo, hash } = generarCodigo();
   await recuperacionModelo.crear({
     usuarioId: usuario.id,
     tokenHash: hash,
     minutos: MINUTOS,
   });
+
+  const respuesta = { mensaje: MENSAJE, expira_minutos: MINUTOS };
+
+  if (correo.estaConfigurado()) {
+    try {
+      await correo.enviarCodigoRecuperacion({
+        para: usuario.email,
+        codigo,
+        minutos: MINUTOS,
+      });
+    } catch (err) {
+      console.error('Error al enviar correo de recuperación:', err.message);
+      await recuperacionModelo.invalidarPendientes(usuario.id);
+      return res.status(500).json({
+        error: 'No se pudo enviar el correo de verificación. Intentá de nuevo más tarde.',
+      });
+    }
+  } else if (MOSTRAR_TOKEN) {
+    console.warn(
+      `[recuperacion] SMTP no configurado. Código para ${usuario.email}: ${codigo}`
+    );
+    respuesta.codigo = codigo;
+  } else {
+    await recuperacionModelo.invalidarPendientes(usuario.id);
+    return res.status(500).json({
+      error:
+        'El servicio de correo no está configurado en el servidor (faltan variables SMTP_*).',
+    });
+  }
 
   await auditar(req, {
     usuarioId: usuario.id,
@@ -51,25 +86,27 @@ async function olvidar(req, res) {
     evento: 'recuperacion',
   });
 
-  const respuesta = { mensaje: MENSAJE, expira_minutos: MINUTOS };
-
-  // En el TP no hay servidor de correo: se devuelve el token para poder probar.
-  // Con RECUPERACION_MOSTRAR_TOKEN=false se omite (se enviaría por email).
-  if (MOSTRAR_TOKEN) respuesta.token = token;
-
   res.json(respuesta);
 }
 
-// Paso 2: cambia la contraseña usando el token.
+// Paso 2: cambia la contraseña usando el código de verificación.
 async function restablecer(req, res) {
   const body = req.body && typeof req.body === 'object' ? req.body : {};
 
-  const token = typeof body.token === 'string' ? body.token.trim() : '';
+  const { error: errorEmail, email } = validarEmail(body.email);
+  const codigoRaw =
+    typeof body.codigo === 'string'
+      ? body.codigo
+      : typeof body.token === 'string'
+        ? body.token
+        : '';
+  const codigo = codigoRaw.trim();
   const password = typeof body.password === 'string' ? body.password : '';
 
   const errores = [];
-  if (!/^[a-f0-9]{64}$/i.test(token)) {
-    errores.push('token inválido (debe tener 64 caracteres hexadecimales)');
+  if (errorEmail) errores.push(errorEmail);
+  if (!/^\d{6}$/.test(codigo)) {
+    errores.push('código inválido (debe tener 6 dígitos)');
   }
   if (!password) errores.push('password es obligatoria');
   if (errores.length) return res.status(400).json({ errores });
@@ -83,12 +120,27 @@ async function restablecer(req, res) {
     });
   }
 
-  const registro = await recuperacionModelo.buscarVigente(hashToken(token));
+  const registro = await recuperacionModelo.buscarVigente(
+    hashToken(codigo),
+    email
+  );
   if (!registro) {
+    const intentos = (intentosFallidosPorEmail.get(email) || 0) + 1;
+    if (intentos >= MAX_INTENTOS_CODIGO) {
+      const usuario = await usuarioModelo.buscarPorEmail(email);
+      if (usuario) await recuperacionModelo.invalidarPendientes(usuario.id);
+      intentosFallidosPorEmail.delete(email);
+      return res.status(400).json({
+        error: 'Demasiados intentos fallidos. Solicitá un nuevo código de verificación.',
+      });
+    }
+    intentosFallidosPorEmail.set(email, intentos);
     return res
       .status(400)
-      .json({ error: 'Token inválido, vencido o ya usado' });
+      .json({ error: 'Código inválido, vencido o ya usado' });
   }
+
+  intentosFallidosPorEmail.delete(email);
 
   const passwordHash = await bcrypt.hash(password, 10);
   await usuarioModelo.cambiarPassword(registro.usuario_id, passwordHash);

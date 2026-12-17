@@ -1,3 +1,4 @@
+# TODO [Punto 16] Control de versiones y subida del proyecto a GitHub.
 node_modules/
 .env
 *.log

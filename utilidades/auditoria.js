@@ -1,3 +1,4 @@
+// TODO [Punto 13] Log de accesos: usuario, IP, navegador, evento y fecha/hora (usa logModelo.js, esquema.sql, authControlador.js, recuperacionControlador.js, Ajustes.jsx).
 const logModelo = require('../modelos/logModelo');
 
 function contexto(req) {

@@ -1,5 +1,6 @@
 const PDFDocument = require('pdfkit');
 
+// TODO [Punto 7] Reporte PDF de la factura (GET /api/facturas/:id/pdf).
 // Genera el PDF de una factura en memoria (no escribe archivos).
 
 const A4 = { ancho: 595.28, alto: 841.89 };
@@ -31,6 +32,7 @@ function dibujarEncabezadoTabla(doc, y) {
   return y + 22;
 }
 
+// TODO: [07] Reporte de factura generado dinámicamente en PDF (PDFKit)
 function generarFacturaPDF(factura) {
   return new Promise((resolve, reject) => {
     const doc = new PDFDocument({ size: 'A4', margin: MARGEN, bufferPages: true });
