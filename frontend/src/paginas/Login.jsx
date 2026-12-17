@@ -130,15 +130,15 @@ export default function Login() {
               className={modo === 'registro' ? 'activa' : ''}
               onClick={() => cambiarModo('registro')}
             >
-              Crear cuenta inicial
+              Registrarse
             </button>
           </div>
 
-          <h1>{modo === 'login' ? 'Bienvenido' : 'Primera configuración'}</h1>
+          <h1>{modo === 'login' ? 'Bienvenido' : 'Crear cuenta'}</h1>
           <p>
             {modo === 'login'
               ? 'Ingresá con tu email y contraseña.'
-              : 'Solo funciona si todavía no existe ningún usuario. Se crea como administrador.'}
+              : 'Registrate con tu email y contraseña (el primer usuario es administrador; los siguientes, vendedor).'}
           </p>
 
           {error && <Alerta tipo="error">{error}</Alerta>}
@@ -212,7 +212,7 @@ export default function Login() {
                 className="ancho-total"
                 style={{ width: '100%' }}
               >
-                {modo === 'login' ? 'Entrar' : 'Crear administrador'}
+                {modo === 'login' ? 'Entrar' : 'Crear cuenta'}
               </Boton>
             </div>
           </form>

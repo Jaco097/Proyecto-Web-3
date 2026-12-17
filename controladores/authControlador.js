@@ -69,18 +69,14 @@ async function registro(req, res) {
   }
 
   const total = await usuarioModelo.contar();
-  if (total > 0) {
-    return res
-      .status(409)
-      .json({ error: 'Ya existe un usuario; el registro está cerrado' });
-  }
+  const rol = total === 0 ? 'admin' : 'vendedor';
 
   try {
     const passwordHash = await bcrypt.hash(password, 10);
     const usuario = await usuarioModelo.crear({
       email,
       passwordHash,
-      rol: 'admin',
+      rol,
     });
 
     await auditar(req, {
